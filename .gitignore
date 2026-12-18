@@ -34,9 +34,3 @@ frontend/*.local
 # Backend (Spring Boot / Maven)
 backend/**/target/
 *.iml
-
-# Terraform local state & variable files
-**/.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars
