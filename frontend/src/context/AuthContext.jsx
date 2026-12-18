@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -82,6 +83,11 @@ export function AuthProvider({ children }) {
     sessionStorage.removeItem("signconnect_user");
     setUser(null);
   }, []);
+
+  useEffect(() => {
+    window.addEventListener("signconnect:unauthorized", logout);
+    return () => window.removeEventListener("signconnect:unauthorized", logout);
+  }, [logout]);
 
   const value = useMemo(
     () => ({

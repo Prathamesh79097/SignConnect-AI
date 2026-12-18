@@ -996,7 +996,10 @@ function Recognition() {
   const streamRef = useRef(null);
   const wsRef = useRef(null);
   const timerRef = useRef(null);
+  const reconnectTimerRef = useRef(null);
+  const cameraActiveRef = useRef(false);
   const inFlightRef = useRef(false);
+  const inFlightAtRef = useRef(0);
   const modeRef = useRef("auto");
 
   const [cameraActive, setCameraActive] = useState(false);
@@ -1126,6 +1129,11 @@ function Recognition() {
   }
 
   function cleanupRecognition() {
+    cameraActiveRef.current = false;
+    if (reconnectTimerRef.current) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
     if (timerRef.current) {
       window.cancelAnimationFrame(timerRef.current);
       timerRef.current = null;
@@ -1147,9 +1155,15 @@ function Recognition() {
 
   useEffect(() => {
     const timer = timerRef;
+    const reconnectTimer = reconnectTimerRef;
     const ws = wsRef;
     const stream = streamRef;
     return () => {
+      cameraActiveRef.current = false;
+      if (reconnectTimer.current) {
+        window.clearTimeout(reconnectTimer.current);
+        reconnectTimer.current = null;
+      }
       if (timer.current) {
         window.cancelAnimationFrame(timer.current);
         timer.current = null;
@@ -1217,6 +1231,7 @@ function Recognition() {
       if (!ctx) return;
       ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 256, 192);
       inFlightRef.current = true;
+      inFlightAtRef.current = performance.now();
       capCanvas.toBlob(
         (blob) => {
           if (blob && wsRef.current?.readyState === WebSocket.OPEN) {
@@ -1294,9 +1309,20 @@ function Recognition() {
     ws.onclose = () => {
       inFlightRef.current = false;
       setWsConnected(false);
+      if (cameraActiveRef.current && !reconnectTimerRef.current) {
+        reconnectTimerRef.current = window.setTimeout(() => {
+          reconnectTimerRef.current = null;
+          if (cameraActiveRef.current) {
+            startStreamingLoop();
+          }
+        }, 1500);
+      }
     };
 
     const rafLoop = () => {
+      if (inFlightRef.current && performance.now() - inFlightAtRef.current > 2000) {
+        inFlightRef.current = false;
+      }
       if (!inFlightRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
         sendNextFrame();
       }
@@ -1337,6 +1363,7 @@ function Recognition() {
         await videoRef.current.play();
       }
 
+      cameraActiveRef.current = true;
       setCameraActive(true);
       startStreamingLoop();
     } catch (error) {

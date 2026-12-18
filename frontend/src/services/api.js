@@ -27,6 +27,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       sessionStorage.removeItem("signconnect_token");
       sessionStorage.removeItem("signconnect_user");
+      window.dispatchEvent(new Event("signconnect:unauthorized"));
     }
 
     return Promise.reject(error);
