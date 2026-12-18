@@ -1,0 +1,36 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+!.vscode/extensions.json
+
+# Python / AI Model
+ai-model/.venv/
+ai-model/.venv312/
+**/__pycache__/
+*.py[cod]
+*.pth
+*.pt
+*.onnx
+*.npz
+*.npy
+*.task
+*.log
+.ipynb_checkpoints/
+
+# Frontend (React / Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# Backend (Spring Boot / Maven)
+backend/**/target/
+*.iml
